@@ -157,16 +157,6 @@ function M.setup(config)
    config.server.on_init = function(client, _)
       if attach_to_jdtls then
          client.config.handlers["sonarlint/getJavaConfig"] = java.get_java_config_handler
-         local ok, _ = pcall(function()
-            return require("jdtls.util")
-         end)
-         if not ok then
-            vim.notify(
-               "nvim-jdtls isn't available and is required for analyzing Java files. Make sure to install it",
-               vim.log.levels.WARN
-            )
-            return
-         end
          java.init_config()
       end
    end

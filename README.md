@@ -11,10 +11,6 @@ Extensions for the built-in [Language Server Protocol][1] support in
 
 # Required Third Party Plugins:
 
-For Java projects [`nvim-jdtls`][nvim-jdtls] is required to resolve classpath
-configurations that is then required to configure sonarlint-language-server as
-expected.
-
 For certain features, e.g. Connected Mode, sonarlint-language-server needs to
 gather information about source code management (SCM). Therefore,
 sonarlint.nvim gathers these information via [gitsgins][gitsigns] plugin. If
@@ -148,7 +144,6 @@ require('sonarlint').setup({
 [1]: https://microsoft.github.io/language-server-protocol/
 [2]: https://neovim.io/
 [3]: https://github.com/SonarSource/sonarlint-language-server
-[nvim-jdtls]: https://github.com/mfussenegger/nvim-jdtls
 [gitsgins]: https://github.com/lewis6991/gitsigns.nvim
 [SonarSource-Compilation-Database]: https://www.sonarsource.com/blog/alternative-way-to-configure-c-and-cpp-analysis/
 [Compilation-Database]: https://clang.llvm.org/docs/JSONCompilationDatabase.html
