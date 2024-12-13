@@ -10,11 +10,6 @@ local function init_with_config_notify(original_init, original_settings)
       local client = select(1, ...)
       client.config.settings = vim.tbl_deep_extend("force", client.config.settings, original_settings)
 
-      -- https://github.com/SonarSource/sonarlint-language-server/pull/187#issuecomment-1399925116
-      client.notify("workspace/didChangeConfiguration", {
-         settings = {},
-      })
-
       if original_init then
          original_init(...)
       end
@@ -44,17 +39,17 @@ local function start_sonarlint_lsp(user_config)
 
    config.handlers = {}
 
-   -- TODO: sonarlint/isOpenInEditor has been replaced in
-   -- sonarlint-language-server 3.0.0.74514 by sonarlint/shouldAnalyseFile.
-   -- This will be kept for a while to be none-breaking for setups with older
-   -- clients.
    config.handlers["sonarlint/isOpenInEditor"] = function(err, uri)
-      return utils.is_open_in_editor(uri)
+      return utils.is_open_in_editor(uri[1])
    end
    config.handlers["sonarlint/shouldAnalyseFile"] = function(err, uri)
       return {
          shouldBeAnalysed = utils.is_open_in_editor(uri.uri),
       }
+   end
+
+   config.handlers["sonarlint/readyForTests"] = function()
+      vim.notify("SonarQube language server is ready.", vim.log.levels.INFO)
    end
 
    config.handlers["sonarlint/isIgnoredByScm"] = require("sonarlint.scm").is_ignored_by_scm
