@@ -119,7 +119,7 @@ require('sonarlint').setup({
 ## Rules
 
 Rules can be configured, e.g. by turning them on or off, with following
-configuration.
+configuration. Please not, that `rules = {}` deactivates all rules.
 
 ```lua
 require('sonarlint').setup({
