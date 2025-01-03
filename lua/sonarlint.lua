@@ -59,13 +59,13 @@ local function start_sonarlint_lsp(user_config)
       return params
    end
 
-   config.handlers["sonarlint/needCompilationDatabase"] = function(err, uri)
+   config.handlers["sonarlint/needCompilationDatabase"] = function(_, _, ctx)
       local locations = vim.fs.find("compile_commands.json", {
          upward = true,
          path = vim.fs.dirname(vim.api.nvim_buf_get_name(0)),
       })
       if #locations > 0 then
-         local client = vim.lsp.get_client_by_id(M.client_id)
+         local client = vim.lsp.get_client_by_id(ctx.client_id)
          client.config.settings = vim.tbl_deep_extend("force", client.config.settings, {
             sonarlint = {
                pathToCompileCommands = locations[1],
@@ -75,7 +75,7 @@ local function start_sonarlint_lsp(user_config)
             settings = {},
          })
       else
-         vim.notify(
+         vim.notify_once(
             "Couldn't find compile_commands.json. Make sure it exists in a parent directory.",
             vim.log.levels.ERROR
          )
@@ -86,10 +86,10 @@ local function start_sonarlint_lsp(user_config)
 
    -- TODO: persist settings
    config.commands = {
-      ["SonarLint.DeactivateRule"] = function(action)
+      ["SonarLint.DeactivateRule"] = function(action, ctx)
          local rule = action.arguments[1]
          if rule ~= nil then
-            local client = vim.lsp.get_client_by_id(M.client_id)
+            local client = vim.lsp.get_client_by_id(ctx.client_id)
             client.config.settings = vim.tbl_deep_extend("force", client.config.settings, {
                sonarlint = {
                   rules = {
@@ -104,7 +104,7 @@ local function start_sonarlint_lsp(user_config)
             })
          end
       end,
-      ["SonarLint.ShowAllLocations"] = function(result, ...)
+      ["SonarLint.ShowAllLocations"] = function(result)
          local list = {}
          for _, arg in ipairs(result.arguments) do
             local bufnr = vim.uri_to_bufnr(arg.fileUri)
