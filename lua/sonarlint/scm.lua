@@ -1,6 +1,8 @@
 local M = {}
 M.last_heads_by_lsp_client = {}
 
+local utils = require("sonarlint.utils")
+
 function M.check_git_branch_and_notify_lsp(args)
    local bufnr = args.buf
    local ok, gitsigns_status = pcall(function()
@@ -11,7 +13,7 @@ function M.check_git_branch_and_notify_lsp(args)
       return
    end
 
-   local clients = vim.lsp.get_active_clients({ name = "sonarlint.nvim", bufnr = bufnr })
+   local clients = utils.get_clients({ name = "sonarlint.nvim", bufnr = bufnr })
    for _, client in ipairs(clients) do
       -- ensure that client.workspace_folders is not nil
       if not client.workspace_folders then
