@@ -5,10 +5,21 @@ M.client_id = nil
 local java = require("sonarlint.java")
 local utils = require("sonarlint.utils")
 
+local update_settings
+if vim.fn.has('nvim-0.10') == 1 then
+   function update_settings(client, settings)
+      client.settings = vim.tbl_deep_extend("force", client.settings, settings)
+   end
+else
+   function update_settings(client, settings)
+      client.config.settings = vim.tbl_deep_extend("force", client.config.settings, settings)
+   end
+end
+
 local function init_with_config_notify(original_init, original_settings)
    return function(...)
       local client = select(1, ...)
-      client.config.settings = vim.tbl_deep_extend("force", client.config.settings, original_settings)
+      update_settings(client, original_settings)
 
       if original_init then
          original_init(...)
@@ -66,7 +77,7 @@ local function start_sonarlint_lsp(user_config)
       })
       if #locations > 0 then
          local client = vim.lsp.get_client_by_id(ctx.client_id)
-         client.config.settings = vim.tbl_deep_extend("force", client.config.settings, {
+         update_settings(client, {
             sonarlint = {
                pathToCompileCommands = locations[1],
             },
@@ -90,7 +101,7 @@ local function start_sonarlint_lsp(user_config)
          local rule = action.arguments[1]
          if rule ~= nil then
             local client = vim.lsp.get_client_by_id(ctx.client_id)
-            client.config.settings = vim.tbl_deep_extend("force", client.config.settings, {
+            update_settings(client, {
                sonarlint = {
                   rules = {
                      [rule] = {
