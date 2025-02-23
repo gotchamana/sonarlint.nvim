@@ -6,7 +6,7 @@ local java = require("sonarlint.java")
 local utils = require("sonarlint.utils")
 
 local update_settings
-if vim.fn.has('nvim-0.10') == 1 then
+if vim.fn.has("nvim-0.10") == 1 then
    function update_settings(client, settings)
       client.settings = vim.tbl_deep_extend("force", client.settings, settings)
    end
