@@ -36,7 +36,7 @@ local function start_sonarlint_lsp(user_config)
 
    config.name = "sonarlint.nvim"
 
-   config.init_options = {
+   config.init_options = vim.tbl_deep_extend("keep", config.init_options or {}, {
       productKey = "sonarlint.nvim",
       productName = "SonarLint.nvim",
       productVersion = "0.1.0",
@@ -46,7 +46,7 @@ local function start_sonarlint_lsp(user_config)
       showVerboseLogs = true,
       platform = vim.loop.os_uname().sysname,
       architecture = vim.loop.os_uname().machine,
-   }
+   })
 
    config.handlers = {}
 

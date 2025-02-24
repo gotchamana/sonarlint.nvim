@@ -13,7 +13,7 @@ Extensions for the built-in [Language Server Protocol][1] support in
 
 For certain features, e.g. Connected Mode, sonarlint-language-server needs to
 gather information about source code management (SCM). Therefore,
-sonarlint.nvim gathers these information via [gitsgins][gitsigns] plugin. If
+sonarlint.nvim gathers these information via [gitsgins][gitsgins] plugin. If
 there is no gitsigns installed, sonarlint.nvim assumes that there is no SCM
 provider.
 
@@ -59,6 +59,7 @@ require('sonarlint').setup({
    },
    filetypes = {
       -- Tested and working
+      'cs',
       'python',
       'cpp',
       'java',
@@ -84,6 +85,7 @@ require('sonarlint').setup({
    },
    filetypes = {
       -- Tested and working
+      'cs',
       'python',
       'cpp',
       'java',
@@ -93,7 +95,7 @@ require('sonarlint').setup({
 
 # Settings
 
-## Compilation Database
+## Compilation Database for C/C++
 
 Analyzing C/C++ projects it is required to provide a [Compilation Database
 file][Compilation-Database] (see alse [here][SonarSource-Compilation-Database].
@@ -114,6 +116,28 @@ require('sonarlint').setup({
       }
    },
 })
+```
+
+## C#
+
+Analyzing C# projects requires some additional `init_options`:
+
+```lua
+require('sonarlint').setup({
+   server = {
+      cmd = {
+         -- …
+      },
+      init_options = {
+         omnisharpDirectory = vim.fn.expand('$MASON/packages/sonarlint-language-server/extension/omnisharp'),
+         csharpOssPath = vim.fn.expand('$MASON/share/sonarlint-analyzers/sonarcsharp.jar'),
+         csharpEnterprisePath = vim.fn.expand('$MASON/share/sonarlint-analyzers/csharpenterprise.jar'),
+      },
+   }
+   filetypes = {
+      'cs',
+      -- …
+   }
 ```
 
 ## Rules
