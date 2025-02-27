@@ -1,6 +1,6 @@
 local M = {}
 
-M.client_id = nil
+M.client_id = {}
 
 local java = require("sonarlint.java")
 local utils = require("sonarlint.utils")
@@ -27,9 +27,17 @@ local function init_with_config_notify(original_init, original_settings)
    end
 end
 
-local function start_sonarlint_lsp(user_config)
+local function find_root_dir(config, bufnr)
+   return (
+      config.root_dir
+      or vim.fs.dirname(vim.fs.find({ ".git" }, { path = vim.api.nvim_buf_get_name(bufnr), upward = true })[1])
+      or vim.fn.getcwd()
+   )
+end
+
+local function start_sonarlint_lsp(user_config, root_dir)
    local config = vim.tbl_deep_extend("keep", user_config, {
-      root_dir = vim.fs.dirname(vim.fs.find({ ".git" }, { upward = true })[1]),
+      root_dir = root_dir,
       capabilities = vim.lsp.protocol.make_client_capabilities(),
       settings = { sonarlint = { rules = vim.empty_dict() } },
    })
@@ -50,10 +58,10 @@ local function start_sonarlint_lsp(user_config)
 
    config.handlers = {}
 
-   config.handlers["sonarlint/isOpenInEditor"] = function(err, uri)
+   config.handlers["sonarlint/isOpenInEditor"] = function(_, uri)
       return utils.is_open_in_editor(uri[1])
    end
-   config.handlers["sonarlint/shouldAnalyseFile"] = function(err, uri)
+   config.handlers["sonarlint/shouldAnalyseFile"] = function(_, uri)
       return {
          shouldBeAnalysed = utils.is_open_in_editor(uri.uri),
       }
@@ -66,7 +74,7 @@ local function start_sonarlint_lsp(user_config)
    config.handlers["sonarlint/isIgnoredByScm"] = require("sonarlint.scm").is_ignored_by_scm
 
    config.handlers["sonarlint/listFilesInFolder"] = require("sonarlint.autobinding").list_autobinding_files_in_folder
-   config.handlers["sonarlint/filterOutExcludedFiles"] = function(err, params)
+   config.handlers["sonarlint/filterOutExcludedFiles"] = function(_, params)
       return params
    end
 
@@ -163,17 +171,19 @@ function M.setup(config)
    config.server.on_init = function(client, _)
       if attach_to_jdtls then
          client.config.handlers["sonarlint/getJavaConfig"] = java.get_java_config_handler
-         java.init_config()
+         java.init_config(client)
       end
    end
 
    vim.api.nvim_create_autocmd("FileType", {
       pattern = table.concat(pattern, ","),
       callback = function(e)
-         if not M.client_id then
-            M.client_id = start_sonarlint_lsp(config.server)
+         local bufnr = e.buf
+         local root_dir = find_root_dir(config, bufnr)
+         if not M.client_id[root_dir] then
+            M.client_id[root_dir] = start_sonarlint_lsp(config.server, root_dir)
          end
-         vim.lsp.buf_attach_client(e.buf, M.client_id)
+         vim.lsp.buf_attach_client(e.buf, M.client_id[root_dir])
       end,
    })
 
