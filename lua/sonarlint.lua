@@ -90,7 +90,7 @@ local function start_sonarlint_lsp(user_config, root_dir)
                pathToCompileCommands = locations[1],
             },
          })
-         client.notify("workspace/didChangeConfiguration", {
+         client:notify("workspace/didChangeConfiguration", {
             settings = {},
          })
       else
@@ -118,7 +118,7 @@ local function start_sonarlint_lsp(user_config, root_dir)
                   },
                },
             })
-            client.notify("workspace/didChangeConfiguration", {
+            client:notify("workspace/didChangeConfiguration", {
                settings = {},
             })
          end
@@ -150,7 +150,7 @@ local function start_sonarlint_lsp(user_config, root_dir)
    }
 
    config.on_init = init_with_config_notify(config.on_init, config.settings)
-   return vim.lsp.start_client(config)
+   return vim.lsp.start(config)
 end
 
 function M.setup(config)

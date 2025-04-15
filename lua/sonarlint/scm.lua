@@ -20,7 +20,7 @@ function M.check_git_branch_and_notify_lsp(args)
          goto continue
       end
       if M.last_heads_by_lsp_client[client.id] ~= gitsigns_status.head then
-         client.notify("sonarlint/didLocalBranchNameChange", {
+         client:notify("sonarlint/didLocalBranchNameChange", {
             folderUri = client.workspace_folders[1].uri,
             branchName = gitsigns_status.head,
          })

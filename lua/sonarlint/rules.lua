@@ -40,7 +40,7 @@ function M.list_all_rules()
       return
    end
 
-   clients[1].request("sonarlint/listAllRules", {}, function(err, result)
+   clients[1]:request("sonarlint/listAllRules", {}, function(err, result)
       if err then
          vim.notify("Cannot request the list of rules: " .. err, vim.log.levels.ERROR)
          return
