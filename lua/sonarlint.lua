@@ -58,6 +58,10 @@ local function start_sonarlint_lsp(user_config, root_dir)
 
    config.handlers = {}
 
+   config.handlers["sonarlint/canShowMissingRequirementsNotification"] = function()
+      return false
+   end
+
    config.handlers["sonarlint/isOpenInEditor"] = function(_, uri)
       return utils.is_open_in_editor(uri[1])
    end
