@@ -60,6 +60,7 @@ require('sonarlint').setup({
    filetypes = {
       -- Tested and working
       'cs',
+      'dockerfile',
       'python',
       'cpp',
       'java',
@@ -86,6 +87,7 @@ require('sonarlint').setup({
    filetypes = {
       -- Tested and working
       'cs',
+      'dockerfile',
       'python',
       'cpp',
       'java',
