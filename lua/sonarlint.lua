@@ -39,6 +39,11 @@ local function start_sonarlint_lsp(user_config, root_dir)
    local config = vim.tbl_deep_extend("keep", user_config, {
       root_dir = root_dir,
       capabilities = vim.lsp.protocol.make_client_capabilities(),
+      connected = {
+         get_credentials = function(client_id, url)
+            return vim.fn.getenv("SONAR_TOKEN")
+         end,
+      },
       settings = { sonarlint = { rules = vim.empty_dict() } },
    })
 
@@ -58,6 +63,22 @@ local function start_sonarlint_lsp(user_config, root_dir)
 
    config.handlers = {}
 
+   local connected = false
+   config.handlers["sonarlint/getTokenForServer"] = function(_, params, client)
+      local url = params[1]
+      local client_id = client.client_id
+      local token = config.connected.get_credentials(client_id, url)
+      if token == vim.NIL or not token or #token == 0 then
+         vim.notify(
+            "connectedMode is enabled, but config.connected.get_credentials returned nil: starting in local mode.",
+            vim.log.levels.WARN
+         )
+      else
+         connected = true
+      end
+      return token
+   end
+
    config.handlers["sonarlint/canShowMissingRequirementsNotification"] = function()
       return false
    end
@@ -72,7 +93,11 @@ local function start_sonarlint_lsp(user_config, root_dir)
    end
 
    config.handlers["sonarlint/readyForTests"] = function()
-      vim.notify("SonarQube language server is ready.", vim.log.levels.INFO)
+      if not connected then
+         vim.notify("SonarQube language server is ready and running in local mode.", vim.log.levels.INFO)
+      else
+         vim.notify("SonarQube language server is ready and running in connected mode.", vim.log.levels.INFO)
+      end
    end
 
    config.handlers["sonarlint/isIgnoredByScm"] = require("sonarlint.scm").is_ignored_by_scm

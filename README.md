@@ -100,6 +100,60 @@ require("sonarlint").setup({
 })
 ```
 
+## Connected mode
+
+The plugin supports running in connected mode. In this case, rules settings will
+be overridden by the server settings, and sonar may be able to provide better
+diagnostics. Read more about connected mode [here][Connected-mode].
+Plugin settings must be set (in addition to settings
+above) like below. You can always see the latest configuration schema in the
+[vscode extension][vscode-package-json] (commit+anchor link).
+
+```lua
+require('sonarlint').setup({
+   connected = {
+      -- client_id is the ID of the Sonar LSP
+      -- url is the url it wants to connect to
+      get_credentials = function(client_id, url)
+         -- This must return a string (User token)
+         -- This is the default function. You can just set the environment variable.
+         return vim.fn.getenv("SONAR_TOKEN")
+      end
+   }
+   server = {
+      -- other keys as above
+      sonarlint = {
+      connectedMode = {
+         -- use before_init and deduce from root if you have many projects
+         -- (:h vim.lsp.ClientConfig)
+         project = {
+            connectionId = "<server id from below>",
+            projectKey = "<project key you to take from sonarqube>",
+         },
+         connections = {
+            sonarqube = {
+               {
+                  connectionId = "<server id to use in projects>",
+                  -- this is the url that will go into get_credentials
+                  serverUrl = "https://<sq-domain.yourcompany.com>",
+                  disableNotifications = false,
+               },
+            },
+            sonarcloud = {
+               {
+                  connectionId = "<server id to use in projects>",
+                  region = "US", -- or EU
+                  organizationKey = "<organization key from sonarcloud>",
+                  disableNotifications = false,
+               }
+            }
+         },
+      },
+      },
+   },
+})
+```
+
 # Settings
 
 ## Compilation Database for C/C++
@@ -179,3 +233,5 @@ require("sonarlint").setup({
 [gitsigns]: https://github.com/lewis6991/gitsigns.nvim
 [SonarSource-Compilation-Database]: https://www.sonarsource.com/blog/alternative-way-to-configure-c-and-cpp-analysis/
 [Compilation-Database]: https://clang.llvm.org/docs/JSONCompilationDatabase.html
+[Connected-mode]: https://docs.sonarsource.com/sonarqube-for-ide/vs-code/team-features/connected-mode-setup/
+[vscode-package-json]: https://github.com/SonarSource/sonarlint-vscode/blob/06b1ec1764dc1bf921411a57476fa6672c918a03/package.json#L103
