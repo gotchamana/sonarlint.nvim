@@ -190,9 +190,12 @@ function M.setup(config)
                vim.notify_once("Cannot start sonarlint language server: " .. error, vim.log.levels.WARN)
                return
             end
+            if not client_id then
+               return
+            end
             M.client_id[root_dir] = client_id
          end
-         vim.lsp.buf_attach_client(e.buf, M.client_id[root_dir])
+         vim.lsp.buf_attach_client(bufnr, M.client_id[root_dir])
       end,
    })
 
