@@ -36,11 +36,11 @@ If you are using [`mason.nvim`](https://github.com/williamboman/mason.nvim) you 
 :warning: Make sure that you configure sonarlint.nvim after [lspconfig](https://github.com/neovim/nvim-lspconfig).
 
 ```lua
-local lspconfig = require('lspconfig')
+local lspconfig = require("lspconfig")
 
 -- do stuff with lspconfig
 
-require('sonarlint').setup({
+require("sonarlint").setup({
    -- …
 })
 ```
@@ -48,50 +48,55 @@ require('sonarlint').setup({
 ## For manual installation
 
 ```lua
-require('sonarlint').setup({
+require("sonarlint").setup({
    server = {
       cmd = {
-         'java', '-jar', 'sonarlint-language-server-VERSION.jar',
+         "java",
+         "-jar",
+         "sonarlint-language-server-VERSION.jar",
          -- Ensure that sonarlint-language-server uses stdio channel
-         '-stdio',
-         '-analyzers', 'path/to/analyzer1.jar', 'path/to/analyzer2.jar', 'path/to/analyzer3.jar',
+         "-stdio",
+         "-analyzers",
+         "path/to/analyzer1.jar",
+         "path/to/analyzer2.jar",
+         "path/to/analyzer3.jar",
       },
    },
    filetypes = {
       -- Tested and working
-      'cs',
-      'dockerfile',
-      'python',
-      'cpp',
-      'java',
-   }
+      "cs",
+      "dockerfile",
+      "python",
+      "cpp",
+      "java",
+   },
 })
 ```
 
 ## For installation via mason.nvim
 
 ```lua
-require('sonarlint').setup({
+require("sonarlint").setup({
    server = {
       cmd = {
-         'sonarlint-language-server',
+         "sonarlint-language-server",
          -- Ensure that sonarlint-language-server uses stdio channel
-         '-stdio',
-         '-analyzers',
+         "-stdio",
+         "-analyzers",
          -- paths to the analyzers you need, using those for python and java in this example
          vim.fn.expand("$MASON/share/sonarlint-analyzers/sonarpython.jar"),
          vim.fn.expand("$MASON/share/sonarlint-analyzers/sonarcfamily.jar"),
          vim.fn.expand("$MASON/share/sonarlint-analyzers/sonarjava.jar"),
-      }
+      },
    },
    filetypes = {
       -- Tested and working
-      'cs',
-      'dockerfile',
-      'python',
-      'cpp',
-      'java',
-   }
+      "cs",
+      "dockerfile",
+      "python",
+      "cpp",
+      "java",
+   },
 })
 ```
 
@@ -106,16 +111,16 @@ Database][Compilation-Database] automatically within your workspace. If that
 doesn't work, you can provide it manually.
 
 ```lua
-require('sonarlint').setup({
+require("sonarlint").setup({
    server = {
       cmd = {
          -- …
       },
       settings = {
          sonarlint = {
-            pathToCompileCommands = "insert your path here"
-         }
-      }
+            pathToCompileCommands = "insert your path here",
+         },
+      },
    },
 })
 ```
@@ -125,21 +130,22 @@ require('sonarlint').setup({
 Analyzing C# projects requires some additional `init_options`:
 
 ```lua
-require('sonarlint').setup({
+require("sonarlint").setup({
    server = {
       cmd = {
          -- …
       },
       init_options = {
-         omnisharpDirectory = vim.fn.expand('$MASON/packages/sonarlint-language-server/extension/omnisharp'),
-         csharpOssPath = vim.fn.expand('$MASON/share/sonarlint-analyzers/sonarcsharp.jar'),
-         csharpEnterprisePath = vim.fn.expand('$MASON/share/sonarlint-analyzers/csharpenterprise.jar'),
+         omnisharpDirectory = vim.fn.expand("$MASON/packages/sonarlint-language-server/extension/omnisharp"),
+         csharpOssPath = vim.fn.expand("$MASON/share/sonarlint-analyzers/sonarcsharp.jar"),
+         csharpEnterprisePath = vim.fn.expand("$MASON/share/sonarlint-analyzers/csharpenterprise.jar"),
       },
-   }
+   },
    filetypes = {
-      'cs',
+      "cs",
       -- …
-   }
+   },
+})
 ```
 
 ## Rules
@@ -148,7 +154,7 @@ Rules can be configured, e.g. by turning them on or off, with following
 configuration. Please not, that `rules = {}` deactivates all rules.
 
 ```lua
-require('sonarlint').setup({
+require("sonarlint").setup({
    server = {
       cmd = {
          -- …
@@ -156,13 +162,13 @@ require('sonarlint').setup({
       settings = {
          sonarlint = {
             rules = {
-               ['typescript:S101'] = { level = 'on', parameters = { format = '^[A-Z][a-zA-Z0-9]*$' } },
-               ['typescript:S103'] = { level = 'on', parameters = { maximumLineLength = 180 } },
-               ['typescript:S106'] = { level = 'on' },
-               ['typescript:S107'] = { level = 'on', parameters = { maximumFunctionParameters = 7 } }
-            }
-         }
-      }
+               ["typescript:S101"] = { level = "on", parameters = { format = "^[A-Z][a-zA-Z0-9]*$" } },
+               ["typescript:S103"] = { level = "on", parameters = { maximumLineLength = 180 } },
+               ["typescript:S106"] = { level = "on" },
+               ["typescript:S107"] = { level = "on", parameters = { maximumFunctionParameters = 7 } },
+            },
+         },
+      },
    },
 })
 ```
