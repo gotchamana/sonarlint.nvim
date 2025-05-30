@@ -7,19 +7,19 @@
 Extensions for the built-in [Language Server Protocol][1] support in
 [Neovim][2] (>= 0.8.0) for [sonarlint-language-server][3] (>= 2.16.0.65434).
 
-![Demo of sonarlint.nvim on sonarlint-language-server it self](doc/demo.gif)
+![Demo of sonarlint.nvim on sonarlint-language-server itself](doc/demo.gif)
 
 # Required Third Party Plugins:
 
 For certain features, e.g. Connected Mode, sonarlint-language-server needs to
 gather information about source code management (SCM). Therefore,
-sonarlint.nvim gathers these information via [gitsgins][gitsgins] plugin. If
+sonarlint.nvim gathers this information via [gitsigns][gitsigns] plugin. If
 there is no gitsigns installed, sonarlint.nvim assumes that there is no SCM
 provider.
 
 # Warning :warning:
 
-This repository is work in progress and the API is likely to change.
+This repository is a work in progress and the API is likely to change.
 
 # Install sonarlint-ls
 
@@ -104,8 +104,8 @@ require("sonarlint").setup({
 
 ## Compilation Database for C/C++
 
-Analyzing C/C++ projects it is required to provide a [Compilation Database
-file][Compilation-Database] (see alse [here][SonarSource-Compilation-Database].
+Analyzing C/C++ projects requires providing a [Compilation Database
+file][Compilation-Database] (see also [here][SonarSource-Compilation-Database].
 Therefore, sonarlint.nvim tries to find the [Compilation
 Database][Compilation-Database] automatically within your workspace. If that
 doesn't work, you can provide it manually.
@@ -150,8 +150,8 @@ require("sonarlint").setup({
 
 ## Rules
 
-Rules can be configured, e.g. by turning them on or off, with following
-configuration. Please not, that `rules = {}` deactivates all rules.
+Rules can be configured, e.g. by turning them on or off, with the following
+configuration. Please note that `rules = {}` deactivates all rules.
 
 ```lua
 require("sonarlint").setup({
@@ -176,6 +176,6 @@ require("sonarlint").setup({
 [1]: https://microsoft.github.io/language-server-protocol/
 [2]: https://neovim.io/
 [3]: https://github.com/SonarSource/sonarlint-language-server
-[gitsgins]: https://github.com/lewis6991/gitsigns.nvim
+[gitsigns]: https://github.com/lewis6991/gitsigns.nvim
 [SonarSource-Compilation-Database]: https://www.sonarsource.com/blog/alternative-way-to-configure-c-and-cpp-analysis/
 [Compilation-Database]: https://clang.llvm.org/docs/JSONCompilationDatabase.html
