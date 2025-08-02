@@ -110,7 +110,7 @@ above) like below. You can always see the latest configuration schema in the
 [vscode extension][vscode-package-json] (commit+anchor link).
 
 ```lua
-require('sonarlint').setup({
+require("sonarlint").setup({
    connected = {
       -- client_id is the ID of the Sonar LSP
       -- url is the url it wants to connect to
@@ -118,38 +118,45 @@ require('sonarlint').setup({
          -- This must return a string (User token)
          -- This is the default function. You can just set the environment variable.
          return vim.fn.getenv("SONAR_TOKEN")
-      end
-   }
+      end,
+   },
    server = {
-      -- other keys as above
-      sonarlint = {
-      connectedMode = {
-         -- use before_init and deduce from root if you have many projects
-         -- (:h vim.lsp.ClientConfig)
-         project = {
-            connectionId = "<server id from below>",
-            projectKey = "<project key you to take from sonarqube>",
-         },
-         connections = {
-            sonarqube = {
-               {
-                  connectionId = "<server id to use in projects>",
-                  -- this is the url that will go into get_credentials
-                  serverUrl = "https://<sq-domain.yourcompany.com>",
-                  disableNotifications = false,
+      settings = {
+         sonarlint = {
+            connectedMode = {
+               connections = {
+                  sonarqube = {
+                     {
+                        connectionId = "<server id to use in projects>",
+                        -- this is the url that will go into get_credentials
+                        serverUrl = "https://<sq-domain.yourcompany.com>",
+                        disableNotifications = false,
+                     },
+                  },
+                  sonarcloud = {
+                     {
+                        connectionId = "<server id to use in projects>",
+                        region = "US", -- or EU
+                        organizationKey = "<organization key from sonarcloud>",
+                        disableNotifications = false,
+                     },
+                  },
                },
             },
-            sonarcloud = {
-               {
-                  connectionId = "<server id to use in projects>",
-                  region = "US", -- or EU
-                  organizationKey = "<organization key from sonarcloud>",
-                  disableNotifications = false,
-               }
-            }
          },
       },
-      },
+
+      before_init = function(params, config)
+         local project_root_and_ids = {
+            ["/path/to/project/root"] = "<project key you to take from sonarqube>",
+            -- … further mappings …
+         }
+
+         config.settings.sonarlint.connectedMode.project = {
+            connectionId = "<server id from above>",
+            projectKey = project_root_and_ids[params.rootPath],
+         }
+      end,
    },
 })
 ```

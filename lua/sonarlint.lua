@@ -63,22 +63,7 @@ local function start_sonarlint_lsp(user_config, root_dir)
 
    config.handlers = {}
 
-   local connected = false
-   config.handlers["sonarlint/getTokenForServer"] = function(_, params, client)
-      local url = params[1]
-      local client_id = client.client_id
-      local token = config.connected.get_credentials(client_id, url)
-      if token == vim.NIL or not token or #token == 0 then
-         vim.notify(
-            "connectedMode is enabled, but config.connected.get_credentials returned nil: starting in local mode.",
-            vim.log.levels.WARN
-         )
-      else
-         connected = true
-      end
-      return token
-   end
-
+   config.handlers["sonarlint/getTokenForServer"] = require("sonarlint.connected_mode").get_token_for_server
    config.handlers["sonarlint/canShowMissingRequirementsNotification"] = function()
       return false
    end
@@ -92,7 +77,8 @@ local function start_sonarlint_lsp(user_config, root_dir)
       }
    end
 
-   config.handlers["sonarlint/readyForTests"] = function()
+   config.handlers["sonarlint/readyForTests"] = function(_, _, client)
+      local connected = require("sonarlint.connected_mode").is_client_connected(client)
       if not connected then
          vim.notify("SonarQube language server is ready and running in local mode.", vim.log.levels.INFO)
       else
@@ -134,6 +120,7 @@ local function start_sonarlint_lsp(user_config, root_dir)
 
    -- TODO: persist settings
    config.commands = {
+      ["SonarLint.ResolveIssue"] = require("sonarlint.connected_mode").resolve_issue,
       ["SonarLint.DeactivateRule"] = function(action, ctx)
          local rule = action.arguments[1]
          if rule ~= nil then
