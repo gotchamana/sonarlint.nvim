@@ -30,8 +30,14 @@ function M.resolve_issue(_, ctx)
       if diagnostic.data.serverIssueKey then
          issue_key = diagnostic.data.serverIssueKey
          file_uri = ctx.params.textDocument.uri
-         -- TODO: when do we have this
+         -- TODO: couldn't reproduce a tainted or injection issue with local SonarQube community Edition yet.
+         --
+         -- see: https://docs.sonarsource.com/sonarqube-for-ide/intellij/using/taint-vulnerabilities/
          is_taint_issue = false
+         -- TODO: dependency risk analysis is provided by the Enterprise Edition of SonarQube. Thus, I wasn't able yet to debug
+         -- and test which values are provided by the command to deduce if the code has to send different requests.
+         --
+         -- see: https://docs.sonarsource.com/sonarqube-server/latest/advanced-security/best-practices-for-managing-dependency-risks/
          is_depndency_risk = false
       end
    end
@@ -77,57 +83,6 @@ function M.resolve_issue(_, ctx)
          end)
       end
    )
-
-   -- {
-   --   arguments = { "file:///home/marc/Projekte/Open-Source/sonarlint-language-server", "bc135dac-d5c8-4796-8dce-7bad9b4c0f64", "file:///home/marc/Projekte/Open-Source/sonarlint-language-server/src/main/java/org/sonarsource/sonarlint/ls/S
-   -- erverMain.java", false },
-   --   command = "SonarLint.ResolveIssue",
-   --   title = "Resolve this issue"
-   -- }
-   -- {
-   --   bufnr = 1,
-   --   client_id = 1,
-   --   method = "textDocument/codeAction",
-   --   params = {
-   --     context = {
-   --       diagnostics = { {
-   --           code = "java:S106",
-   --           data = {
-   --             entryKey = "2fa259f1-40fd-4763-aebc-ed02658fadb5",
-   --             serverIssueKey = "bc135dac-d5c8-4796-8dce-7bad9b4c0f64"
-   --           },
-   --           message = "Replace this use of System.err by a logger.",
-   --           range = {
-   --             ["end"] = {
-   --               character = 16,
-   --               line = 94
-   --             },
-   --             start = {
-   --               character = 6,
-   --               line = 94
-   --             }
-   --           },
-   --           severity = 2,
-   --           source = "sonarqube"
-   --         } },
-   --       triggerKind = 1
-   --     },
-   --     range = {
-   --       ["end"] = {
-   --         character = 6,
-   --         line = 94
-   --       },
-   --       start = {
-   --         character = 6,
-   --         line = 94
-   --       }
-   --     },
-   --     textDocument = {
-   --       uri = "file:///home/marc/Projekte/Open-Source/sonarlint-language-server/src/main/java/org/sonarsource/sonarlint/ls/ServerMain.java"
-   --     }
-   --   },
-   --   version = 0
-   -- }
 end
 
 return M
