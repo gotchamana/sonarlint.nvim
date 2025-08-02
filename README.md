@@ -99,6 +99,7 @@ require("sonarlint").setup({
    },
 })
 ```
+# Settings
 
 ## Connected mode
 
@@ -147,6 +148,10 @@ require("sonarlint").setup({
       },
 
       before_init = function(params, config)
+         -- Your personal configuration needs to provide a mapping of root folders and project keys
+         --
+         -- In the future a integration with https://github.com/folke/neoconf.nvim or some similar
+         -- plugin, might be worthwhile.
          local project_root_and_ids = {
             ["/path/to/project/root"] = "<project key you to take from sonarqube>",
             -- … further mappings …
@@ -160,8 +165,6 @@ require("sonarlint").setup({
    },
 })
 ```
-
-# Settings
 
 ## Compilation Database for C/C++
 
