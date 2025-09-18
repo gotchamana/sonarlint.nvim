@@ -4,3 +4,14 @@ format:
       - wget https://github.com/JohnnyMorganz/StyLua/releases/download/v0.17.1/stylua-linux-x86_64.zip
       - unzip stylua-linux-x86_64.zip
       - ./stylua -c lua/
+      - ./stylua -c spec/
+
+tests:
+   stage: test
+   image: archlinux
+   before_script:
+      - pacman -Sy --noconfirm git gcc busted lua51 lua51-busted neovim tree-sitter-cli
+      # Initializes tree-sitter parser via Lazy in the minimal config
+      - nvim -u spec/minimal.lua --headless -c "Lazy install" -c "qall!"
+   script:
+      - busted

@@ -1,27 +1,39 @@
 local M = {}
 
-function M.show_rule_handler(err, result, context)
+function M.show_rule_handler(_, result, _)
+   local utils = require("sonarlint.utils")
+
+   local file_type = vim.api.nvim_get_option_value("filetype", { buf = 0 })
    local buf = vim.api.nvim_create_buf(false, true)
    vim.api.nvim_set_option_value("filetype", "markdown", { buf = buf })
 
    local htmlDescription = result.htmlDescription
-   local markdown_lines = {}
+   local markdown_lines = {
+      "# " .. result.key .. ": " .. result.name,
+      "",
+   }
+
    if htmlDescription == nil or htmlDescription == "" then
-      for _, htmlDescriptionTab in ipairs(result.htmlDescriptionTabs) do
+      for i, htmlDescriptionTab in ipairs(result.htmlDescriptionTabs) do
+         if i > 1 then
+            vim.list_extend(markdown_lines, {
+               "",
+            })
+         end
          local ruleDescriptionTabHtmlContent = htmlDescriptionTab.ruleDescriptionTabContextual.htmlContent
             or htmlDescriptionTab.ruleDescriptionTabNonContextual.htmlContent
-         vim.list_extend(
-            markdown_lines,
-            vim.lsp.util.convert_input_to_markdown_lines(
-               "## " .. htmlDescriptionTab.title .. "\n\n" .. ruleDescriptionTabHtmlContent .. "\n\n"
-            )
-         )
+
+         vim.list_extend(markdown_lines, {
+            "## " .. htmlDescriptionTab.title,
+            "",
+         })
+         vim.list_extend(markdown_lines, utils.html_to_markdown_lines(ruleDescriptionTabHtmlContent, file_type))
       end
    else
-      markdown_lines = vim.lsp.util.convert_input_to_markdown_lines(htmlDescription)
+      markdown_lines = utils.html_to_markdown_lines(htmlDescription, file_type)
    end
 
-   vim.api.nvim_buf_set_lines(buf, -2, -1, false, markdown_lines)
+   vim.api.nvim_buf_set_lines(buf, 0, -1, false, markdown_lines)
    vim.api.nvim_set_option_value("readonly", true, { buf = buf })
    vim.api.nvim_set_option_value("modifiable", false, { buf = buf })
 
