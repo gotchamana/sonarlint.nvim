@@ -1,5 +1,33 @@
 local M = {}
 
+---@param buf integer
+local function show_in_popup(buf)
+   -- Get the dimensions of the current window
+   local width = vim.o.columns
+   local height = vim.o.lines
+
+   -- Calculate the dimensions for the floating window
+   local win_width = math.floor(width * 0.8)
+   local win_height = math.floor(height * 0.8)
+
+   -- Calculate the position for the floating window
+   local row = math.floor((height - win_height) / 2)
+   local col = math.floor((width - win_width) / 2)
+
+   -- Create the floating window
+   local opts = {
+      style = "minimal",
+      relative = "editor",
+      width = win_width,
+      height = win_height,
+      row = row,
+      col = col,
+      border = "single",
+   }
+
+   vim.api.nvim_open_win(buf, true, opts)
+end
+
 function M.show_rule_handler(_, result, _)
    local utils = require("sonarlint.utils")
 
@@ -39,9 +67,7 @@ function M.show_rule_handler(_, result, _)
 
    vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, silent = true })
 
-   vim.cmd("vsplit")
-   local win = vim.api.nvim_get_current_win()
-   vim.api.nvim_win_set_buf(win, buf)
+   show_in_popup(buf)
 end
 
 function M.list_all_rules()
@@ -78,9 +104,7 @@ function M.list_all_rules()
       vim.api.nvim_set_option_value("modifiable", false, { buf = buf })
       vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, silent = true })
 
-      vim.cmd("vsplit")
-      local win = vim.api.nvim_get_current_win()
-      vim.api.nvim_win_set_buf(win, buf)
+      show_in_popup(buf)
    end)
 end
 
