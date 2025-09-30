@@ -25,6 +25,14 @@ local function show_in_popup(buf)
       border = "single",
    }
 
+   vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, silent = true })
+   vim.api.nvim_create_autocmd({ "BufLeave" }, {
+      buffer = buf,
+      callback = function()
+         vim.api.nvim_buf_delete(buf, {})
+      end,
+   })
+
    vim.api.nvim_open_win(buf, true, opts)
 end
 
@@ -65,7 +73,6 @@ function M.show_rule_handler(_, result, _)
    vim.api.nvim_set_option_value("readonly", true, { buf = buf })
    vim.api.nvim_set_option_value("modifiable", false, { buf = buf })
 
-   vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, silent = true })
 
    show_in_popup(buf)
 end
@@ -102,7 +109,6 @@ function M.list_all_rules()
       vim.api.nvim_set_option_value("filetype", "markdown", { buf = buf })
       vim.api.nvim_set_option_value("readonly", true, { buf = buf })
       vim.api.nvim_set_option_value("modifiable", false, { buf = buf })
-      vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, silent = true })
 
       show_in_popup(buf)
    end)
