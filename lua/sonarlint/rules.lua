@@ -73,7 +73,6 @@ function M.show_rule_handler(_, result, _)
    vim.api.nvim_set_option_value("readonly", true, { buf = buf })
    vim.api.nvim_set_option_value("modifiable", false, { buf = buf })
 
-
    show_in_popup(buf)
 end
 
