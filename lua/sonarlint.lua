@@ -186,8 +186,11 @@ function M.setup(config)
 
    config.server.on_init = function(client, _)
       if attach_to_jdtls then
+         vim.api.nvim_create_autocmd("LspAttach", {
+            callback = java.jdtls_attached_callback,
+         })
+
          client.config.handlers["sonarlint/getJavaConfig"] = java.get_java_config_handler
-         java.init_config(client)
       end
    end
 

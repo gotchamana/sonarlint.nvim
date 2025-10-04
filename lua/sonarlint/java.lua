@@ -1,7 +1,6 @@
 local M = {}
 
 M._initialized_clients = {}
-M._server_ready = {}
 M._co = {}
 M._classpath_change_listener = {}
 
@@ -27,56 +26,13 @@ function M.handle_event_notify(_, msg, ctx)
          return
       end
 
-      sonarlint.notify("sonarlint/didClasspathUpdate", {
+      sonarlint:notify("sonarlint/didClasspathUpdate", {
          projectUri = msg.data,
       })
    end
 end
 
-function M.install_classpath_listener(sonarlint_client)
-   if not M._classpath_change_listener[sonarlint_client.id] then
-      return
-   end
-   M._classpath_change_listener[sonarlint_client.id] = true
-
-   local client = utils.get_jdtls_client(sonarlint_client)
-   if not client then
-      return
-   end
-
-   if client.config.handlers["language/eventNotification"] then
-      local old_handler = client.config.handlers["language/eventNotification"]
-      client.config.handlers["language/eventNotification"] = function(...)
-         old_handler(...)
-         M.handle_event_notify(...)
-      end
-   else
-      client.config.handlers["language/eventNotification"] = M.handle_event_notify
-   end
-end
-
-function M.handle_service_ready(_, msg, ctx)
-   if "ServiceReady" == msg.type then
-      local jdtls_client = vim.lsp.get_client_by_id(ctx.client_id)
-      local sonarlint_client = utils.get_sonarlint_client(jdtls_client)
-      if not sonarlint_client then
-         vim.notify("Cannot find sonarlint client that matches to Java LSP client", vim.log.levels.ERROR)
-         return
-      end
-
-      M._server_ready[sonarlint_client.id] = true
-
-      local cos = M._co[sonarlint_client.id]
-      M._co[ctx.client_id] = {}
-      if cos then
-         for _, co in ipairs(cos) do
-            coroutine.resume(co)
-         end
-      end
-   end
-end
-
-local function request_settings(uri)
+local function request_java_settings(uri)
    local bufnr = vim.uri_to_bufnr(uri)
 
    local _, settings = require("sonarlint.jdtlsutil").execute_command({
@@ -133,19 +89,64 @@ local function request_settings(uri)
    }
 end
 
+--- Callback function that checks if JDTLS attached and then installs a handler
+--- to get notified when the Java classpath is available.
+--- @param event any
+function M.jdtls_attached_callback(event)
+   local jdtls_client = vim.lsp.get_client_by_id(event.data.client_id)
+   if not jdtls_client or jdtls_client.name ~= "jdtls" then
+      return
+   end
+
+   local sonarlint_client = utils.get_sonarlint_client(jdtls_client)
+   if not sonarlint_client then
+      vim.notify("Cannot find sonarlint client that matches to Java LSP client", vim.log.levels.ERROR)
+      return
+   end
+
+   if M._classpath_change_listener[sonarlint_client.id] then
+      return
+   end
+   M._classpath_change_listener[sonarlint_client.id] = true
+
+   if not jdtls_client.config.handlers then
+      jdtls_client.config.handlers = {
+         ["language/eventNotification"] = M.handle_event_notify,
+      }
+   elseif jdtls_client.config.handlers["language/eventNotification"] then
+      local wrapped_handler = jdtls_client.config.handlers["language/eventNotification"]
+      jdtls_client.config.handlers["language/eventNotification"] = function(...)
+         wrapped_handler(...)
+         M.handle_event_notify(...)
+      end
+   else
+      jdtls_client.config.handlers["language/eventNotification"] = M.handle_event_notify
+   end
+
+   local cos = M._co[sonarlint_client.id]
+   M._co[sonarlint_client.id] = {}
+   if cos then
+      for _, co in ipairs(cos) do
+         coroutine.resume(co)
+      end
+   end
+end
+
 function M.get_java_config_handler(_, file_uri, ctx)
    local uri = type(file_uri) == "table" and file_uri[1] or file_uri
 
    local sonarlint_client = vim.lsp.get_client_by_id(ctx.client_id)
+   if not sonarlint_client then
+      vim.notify("Couldn't find sonarlint LSP client for ID " .. ctx.client_id, vim.log.levels.ERROR)
+      return {}
+   end
 
-   if M._server_ready[ctx.client_id] == true then
-      M.install_classpath_listener(sonarlint_client)
-      return request_settings(uri)
+   if M._classpath_change_listener[sonarlint_client.id] == true then
+      return request_java_settings(uri)
    else
       local pco = coroutine.running()
       local co = coroutine.create(function()
-         M.install_classpath_listener(sonarlint_client)
-         local resp = request_settings(uri)
+         local resp = request_java_settings(uri)
          coroutine.resume(pco, resp)
          return resp
       end)
@@ -153,29 +154,6 @@ function M.get_java_config_handler(_, file_uri, ctx)
       M._co[ctx.client_id] = { co }
 
       return coroutine.yield()
-   end
-end
-
-function M.init_config(sonarlint_client)
-   if M._initialized_clients[sonarlint_client.client_id or sonarlint_client.id] == true then
-      return
-   end
-   local client = utils.get_jdtls_client(sonarlint_client)
-   if client == nil then
-      vim.defer_fn(function()
-         M.init_config(sonarlint_client)
-      end, 100)
-      return
-   end
-   M._initialized_clients[sonarlint_client.client_id or sonarlint_client.id] = true
-   if client.config.handlers["language/status"] then
-      local old_handler = client.config.handlers["language/status"]
-      client.config.handlers["language/status"] = function(...)
-         old_handler(...)
-         M.handle_service_ready(...)
-      end
-   else
-      client.config.handlers["language/status"] = M.handle_service_ready
    end
 end
 
