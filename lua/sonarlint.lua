@@ -61,7 +61,7 @@ local function start_sonarlint_lsp(user_config, root_dir)
       architecture = vim.loop.os_uname().machine,
    })
 
-   config.handlers = {}
+   config.handlers = config.handlers or {}
 
    config.handlers["sonarlint/getTokenForServer"] = require("sonarlint.connected_mode").get_token_for_server
    config.handlers["sonarlint/canShowMissingRequirementsNotification"] = function()
